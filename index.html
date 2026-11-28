@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Bond Polarity Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
+<style>
+/* Bond Polarity Lab: module rail on top; electron density drawn as grayscale shading, δ+ amber / δ− violet (never red/blue, which are reserved for protons/neutrons); each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
+:root{
+  color-scheme:dark;
+  --bg:#0b1020; --bg2:#10172b; --panel:#141c33; --panel2:#1a2440; --ink:#e9edf8; --muted:#9ba6c4; --line:#2a3657;
+  --accent:#67e8f9; --accent-ink:#06232b; --glow:rgba(103,232,249,.2); --pos:#ffb547; --neg:#c4a3ff; --dens:#d6dbe6;
+  --pro:#ff5a5f; --neu:#4f8dff; --ele:#c9d1dd;
+  --cat:#ffb547; --cat-soft:rgba(255,181,71,.16); --an:#c4a3ff; --an-soft:rgba(196,163,255,.16);
+  --ok:#5fdc8f; --ok-soft:#12321f; --no:#ff7b7b; --no-soft:#3b1b20; --warn-soft:#3a2e12;
+  --bg-glow:#1d2a55; --stage-hi:#1a2446; --bulb:#ffe066;
+  --particle-edge:#0b1020; --shadow:rgba(0,0,0,.4);
+  --display:"Red Hat Display",ui-sans-serif,system-ui,sans-serif;
+  --body:"Red Hat Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+    --accent:#0e7490; --accent-ink:#ffffff; --glow:rgba(14,116,144,.15); --pos:#a35a00; --neg:#6a3fc8; --dens:#3a4058;
+    --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+    --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+    --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+    --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+    --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f1f3f9; --bg2:#f7f8fc; --panel:#ffffff; --panel2:#eef1f8; --ink:#141a2e; --muted:#4d5672; --line:#cfd5e6;
+  --accent:#0e7490; --accent-ink:#ffffff; --glow:rgba(14,116,144,.15); --pos:#a35a00; --neg:#6a3fc8; --dens:#3a4058;
+  --pro:#d42a3c; --neu:#1d5fd8; --ele:#5b6475;
+  --cat:#a35a00; --cat-soft:rgba(163,90,0,.1); --an:#6a3fc8; --an-soft:rgba(106,63,200,.1);
+  --ok:#12733f; --ok-soft:#dcf2e4; --no:#bd2537; --no-soft:#fbe4e7; --warn-soft:#fbefcf;
+  --bg-glow:#dfe6fb; --stage-hi:#ffffff; --bulb:#e0a800;
+  --particle-edge:#ffffff; --shadow:rgba(20,26,46,.16);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:radial-gradient(900px 500px at 80% -10%,var(--bg-glow) 0%,transparent 60%),var(--bg);background-color:var(--bg);background-repeat:no-repeat;color:var(--ink);font-family:var(--body);font-size:16.5px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:900;letter-spacing:-.02em}
+h2{font-size:1.55rem;font-weight:900}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;line-height:1.2}
+.btn:hover{box-shadow:0 0 0 4px var(--glow)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.ghost[aria-pressed="true"]{border-color:var(--accent);background:var(--glow)}
+.btn.sm{padding:5px 10px;font-size:.86rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stack{display:grid;gap:14px}
+select,input[type=text],input:not([type]){background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input[type=text],input:not([type]){font-family:var(--mono);font-size:1rem;width:100%}
+input.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+input.no{border-color:var(--no);background:var(--no-soft)}
+input:disabled{opacity:1}
+input[type=range]{accent-color:var(--accent);width:100%}
+textarea{width:100%;min-height:150px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:.84rem;color:var(--ink)}
+.top{padding-block:24px 4px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.top .sub{color:var(--muted);max-width:60ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.goals{margin-top:16px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:10px 16px}
+.goals summary{cursor:pointer;font-weight:700}
+.goals .g{display:grid;gap:10px;margin-top:10px;max-width:80ch}
+.goals ol{margin:4px 0 0;padding-left:22px}
+.rail{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding-bottom:4px}
+.rail button{flex:none;display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;min-width:118px}
+.rail .n{font-family:var(--mono);font-size:.7rem;color:var(--muted)} .rail .t{font-weight:700;font-size:.92rem}
+.rail button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.rail button.done .n{color:var(--ok)}
+.progress{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.progress .bar{flex:1 1 220px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok))}
+.progress .lbl{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+main section{display:grid;gap:18px;margin-top:22px}
+.shead{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
+.shead .t{display:grid;gap:6px;max-width:74ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px;align-content:start;min-width:0}
+.card.alt{background:var(--panel2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:880px){.grid2,.wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--accent);background:var(--bg2);padding:10px 14px;border-radius:0 8px 8px 0}
+.note.mis{border-left-color:var(--no)} .note.ok{border-left-color:var(--ok)}
+.brief{border:1px solid var(--accent);background:linear-gradient(135deg,var(--glow),transparent 70%);border-radius:var(--r);padding:14px 18px;display:grid;gap:6px}
+.keyidea{border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;font-size:.94rem}
+.fb{min-height:1.4em;font-weight:700}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+.hint{background:var(--warn-soft);padding:8px 12px;border-radius:8px}
+.badge{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent} .badge.no{background:var(--no-soft);color:var(--no);border-color:transparent}
+.starter{font-size:.88rem;color:var(--muted);font-style:italic}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+thead th{background:var(--panel2)}
+td input{max-width:120px;margin:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.86rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.dot.p{background:var(--pro)} .dot.n{background:var(--neu)} .dot.e{background:var(--ele)}
+.caption{font-size:.83rem;color:var(--muted)}
+.stage{background:radial-gradient(circle at 50% 46%,var(--stage-hi),var(--bg2) 72%);border:1px solid var(--line);border-radius:var(--r);padding:6px;min-width:0}
+svg text{font-family:var(--mono),monospace}
+.fields .fld{align-content:end}
+.readout{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.ro{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+.ro span{font-size:.76rem;color:var(--muted)} .ro b{font-family:var(--mono);font-size:1.15rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fld{display:grid;gap:4px;font-size:.84rem;color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:.88rem}
+.chips button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+fieldset.mc{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;display:grid;gap:6px;margin:0;min-width:0}
+fieldset.mc legend{font-weight:700;padding:0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--panel2)}
+.opt input{margin-top:5px;accent-color:var(--accent);flex:none}
+.big{font-family:var(--mono);font-size:1.6rem;font-weight:700}
+.eq{font-family:var(--mono);font-size:1.02rem}
+.term{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline dotted;cursor:help;font:inherit}
+.tip{position:absolute;z-index:30;max-width:280px;background:var(--panel2);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:.88rem;box-shadow:0 10px 30px var(--shadow)}
+.mini{display:grid;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:320px}
+.fq{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px 16px;display:grid;gap:10px;min-width:0}
+.fq.ok{border-color:var(--ok)} .fq.no{border-color:var(--no)}
+.fq .qh{display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.fq .qn{font-family:var(--mono);color:var(--accent);font-weight:700}
+.fq .exp{background:var(--no-soft);border-radius:8px;padding:8px 12px;font-size:.92rem}
+.scoreline{font-family:var(--display);font-size:2.2rem;font-weight:900}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips button{width:40px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-family:var(--mono);font-weight:700}
+.qchips button.ok{color:var(--ok);border-color:var(--ok)} .qchips button.no{color:var(--no);border-color:var(--no)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.ptable{display:grid;grid-template-columns:repeat(8,minmax(38px,1fr));gap:5px;max-width:540px}
+.ptable .gh{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:center;align-self:end}
+.elb{border:1px solid var(--line);border-top-width:5px;background:var(--panel2);border-radius:8px;padding:3px 2px;display:grid;justify-items:center;cursor:pointer;min-height:50px;line-height:1.1}
+.elb .z{font-family:var(--mono);font-size:.62rem;color:var(--muted)} .elb .s{font-family:var(--display);font-weight:900;font-size:1.05rem}
+.elb.metal{border-top-color:var(--cat)} .elb.nonmetal{border-top-color:var(--an)} .elb.noble{border-top-color:var(--muted)} .elb.metalloid{border-top-color:var(--ok)}
+.elb[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.elb.seen .z::after{content:" •";color:var(--accent)}
+.gap{visibility:hidden}
+.keyrow{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted)}
+.keyrow i{display:inline-block;width:14px;height:5px;border-radius:2px;margin-right:5px;vertical-align:2px}
+svg.atom{width:100%;max-width:330px;height:auto;display:block;margin:auto}
+svg.lewis{width:150px;height:auto;display:block}
+svg.big{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+svg.big .mv{cursor:grab}
+svg.big .mv:focus{outline:none} svg.big .mv:focus circle,svg.big .tgt:focus .ring{stroke:var(--accent);stroke-width:4}
+svg.big .tgt{cursor:pointer} svg.big .tgt:focus{outline:none}
+.sel circle{stroke:var(--accent)!important;stroke-width:4!important}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.ion{display:inline-grid;place-items:center;min-width:58px;height:58px;padding:0 6px;border-radius:30px;font-family:var(--mono);font-weight:700;font-size:1.02rem;border:3px solid;background:var(--panel2);color:var(--ink);cursor:grab;line-height:1}
+.ion small{display:block;font-size:.62rem;font-weight:500;color:var(--muted);margin-top:2px}
+.ion.cat{border-color:var(--cat);background:var(--cat-soft)} .ion.an{border-color:var(--an);background:var(--an-soft)}
+.ion[aria-pressed="true"]{box-shadow:0 0 0 4px var(--glow)}
+.ion.sm{min-width:44px;height:44px;font-size:.86rem;cursor:default}
+.zone{border:2px dashed var(--line);border-radius:12px;min-height:120px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;align-items:center}
+.zone.over{border-color:var(--accent);background:var(--glow)}
+.zone .ph{color:var(--muted);font-size:.9rem}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.counter{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.counter .cb{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-weight:900;font-size:1.1rem;cursor:pointer}
+.counter .cb:disabled{opacity:.4;cursor:not-allowed}
+.counter b{font-family:var(--mono);font-size:1.4rem;min-width:1.4em;text-align:center}
+.netbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.net{font-family:var(--display);font-size:2.3rem;font-weight:900;line-height:1}
+.net.zero{color:var(--ok)} .net.off{color:var(--no)}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;font-size:.84rem}
+.steps4 span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--muted)}
+.steps4 span.ok{border-color:var(--ok);color:var(--ok)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 9px;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:.84rem}
+.tchips button[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.tchips button.ok{color:var(--ok);border-color:var(--ok)}
+.condgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.condgrid{grid-template-columns:minmax(0,1fr)}}
+.cond{border:1px solid var(--line);background:var(--panel2);border-radius:var(--r);padding:12px;display:grid;gap:8px;align-content:start}
+.cond.ok{border-color:var(--ok)} .cond.no{border-color:var(--no)}
+.cond svg{width:100%;height:auto;display:block}
+@keyframes drift{0%{transform:translate(0,0)}33%{transform:translate(7px,-5px)}66%{transform:translate(-6px,4px)}100%{transform:translate(4px,6px)}}
+.mob{animation:drift 2.2s ease-in-out infinite alternate;transform-box:fill-box}
+.shiftg{transition:transform .9s ease}
+.glosspanel{margin-top:14px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+.glossterms{display:flex;flex-wrap:wrap;gap:6px}
+.glossterms button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700;font-size:.86rem}
+.glossterms button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.glossdef{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--bg2);border-radius:10px;padding:10px 14px}
+.m2t th,.m2t td{padding:4px 5px;font-size:.88rem}
+.m2t td input{max-width:58px;padding:5px 6px}
+.m2t select{padding:5px 4px}
+.fq>.btn,.fq>div>.btn{justify-self:start}
+.formula{font-family:var(--mono);font-size:1.5rem;font-weight:700}
+body.still *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mbank{display:flex;flex-wrap:wrap;gap:8px}
+.mbank button{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);cursor:grab;font-family:var(--display);font-weight:900;font-size:1.2rem;line-height:1}
+.mbank button small{font-family:var(--mono);font-size:.6rem;font-weight:500;color:var(--muted)}
+.mbank button:hover{border-color:var(--accent)}
+svg.big .atm{cursor:grab} svg.big .bh{cursor:pointer}
+svg.big .atm:focus,svg.big .bh:focus{outline:none} svg.big .atm:focus .fr,svg.big .bh:focus .fr{stroke:var(--accent);stroke-width:3}
+.alist{display:grid;gap:4px;font-size:.88rem}
+.alist div{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;background:var(--bg2)}
+.alist .ok{color:var(--ok)} .alist .under{color:var(--cat)} .alist .over{color:var(--no)}
+.sortrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:8px;background:var(--bg2)}
+.sortrow.ok{outline:2px solid var(--ok)} .sortrow.no{outline:2px solid var(--no)}
+.mpbar{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;font-size:.88rem}
+.mpbar .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.mpbar .tr i{display:block;height:100%;border-radius:7px}
+.optsvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.optsvg label{border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;gap:4px;justify-items:center;cursor:pointer;background:var(--panel2)}
+.optsvg label:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.optsvg svg{width:100%;max-width:170px;height:auto}
+.enb{background:color-mix(in srgb,var(--accent) calc(var(--enx) * 60%),var(--panel2))}
+.tok{border:2px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 12px;font-family:var(--mono);font-weight:700;font-size:1.15rem;cursor:grab}
+.tok[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus circle{stroke:var(--accent);stroke-width:4}
+@keyframes shift{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+@media print{.tools,.rail,.progress,.goals,#aSubmit,#retry,#printB{display:none!important}}
+</style>
+
+
+<header class="top"><div class="wrap">
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Chemical bonding · Interactive lab</p><h1>Bond Polarity Lab</h1>
+    <p class="sub">Exploring how atoms share electrons.</p></div>
+  <div class="tools">
+    <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">40 min + 5-min extension</option></select>
+    <label class="small muted" for="lvlSel">Level</label><select id="lvlSel"><option value="1">Beginning</option><option value="2">Developing</option><option value="3">Approaching</option><option value="4">Proficient</option></select>
+    <button class="btn ghost sm" id="glossBtn" aria-expanded="false">Glossary</button>
+    <button class="btn ghost sm" id="readBtn">Read aloud</button>
+    <button class="btn ghost sm" id="motionBtn" aria-pressed="false">Reduce motion: off</button>
+    <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Color theme: Auto (follows system setting). Activate to switch to Light.">Theme: Auto</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <details class="goals"><summary>Learning goals</summary><div class="g">
+    <p><b>Essential question:</b> How does electronegativity determine whether electrons are shared equally or unequally in covalent bonds?</p>
+    <p><b>Today I will</b> investigate how differences in electronegativity affect the distribution of electrons in covalent bonds. <b>So I can</b> distinguish polar and nonpolar covalent bonds and explain how unequal electron sharing produces partial charges.</p>
+    <div><b>I am successful when I can:</b><ol><li>Define electronegativity.</li><li>Explain how electronegativity affects electron sharing.</li><li>Distinguish polar from nonpolar covalent bonds.</li><li>Identify which atom attracts shared electrons more strongly.</li><li>Calculate electronegativity differences.</li><li>Predict bond polarity using electronegativity values.</li><li>Identify partial positive (δ+) and partial negative (δ−) charges.</li><li>Interpret electron-density diagrams.</li><li>Draw bond dipole arrows correctly.</li><li>Explain why some covalent bonds are polar while others are nonpolar.</li><li>Distinguish bond polarity from overall molecular polarity.</li></ol></div>
+    <p class="small muted">NYSSLS HS-PS1-1, HS-PS1-3 · Electronegativity values: Pauling scale (Reference Table S rounds them to one decimal).</p></div></details>
+  <div class="glosspanel" id="gloss" hidden></div>
+  <nav class="rail" id="rail" aria-label="Modules"></nav>
+  <div class="progress" id="progress"></div>
+  <div id="views"></div>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),f1=x=>x.toFixed(1),lerp=(a,b,k)=>a+(b-a)*k,ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function sshuf(n,seed){let s=[...String(seed)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=(Math.imul(s,1103515245)+12345)>>>0;const j=(s>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const SUPD={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹'},SUBD='₀₁₂₃₄₅₆₇₈₉';
+const sup=q=>q===0?'':(Math.abs(q)===1?'':SUPD[Math.abs(q)])+(q>0?'⁺':'⁻');
+const toSub=s=>String(s).replace(/\d/g,d=>SUBD[d]);
+const fromSub=s=>String(s).replace(/[₀-₉]/g,c=>String(SUBD.indexOf(c))).replace(/\s+/g,'');
+const chg=q=>(q>0?'+':'−')+Math.abs(q);
+
+
+/* ---------- state ---------- */
+const KEY='bond-polarity-lab-v1';
+const DEF=()=>({v:1,view:'m1',mode:45,level:2,still:false,
+ m1:{tab:'H2',shown:{},q:{}},
+ m2:{a:'H',b:'Cl',q:{},pickB:false,seenPairs:{}},
+ m3:{ti:0,ans:{},done:{},free:{a:'C',b:'F'}},
+ m4:{ena:2.2,enb:3.16,preset:'HCl',seen:{},ch:{},chDone:{}},
+ m5:{order:null,att:{},res:{},round:1},
+ m6:{a:{},sub:false,res:null,first:null},
+ mx:{mol:'H2O',seen:{},showNet:true,ans:'',shown:false},name:''});
+function load(){const d=DEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===1)for(const k in d){if(s[k]!==undefined)d[k]=(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))?Object.assign(d[k],s[k]):s[k]}}catch(e){}return d}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const still=()=>S.still||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const short=()=>S.mode===30;
+/* ---------- element data (Z 1–20) ---------- */
+const E=[[1,'H','Hydrogen',1,1,'nonmetal',null],[2,'He','Helium',4,18,'noble',0],[3,'Li','Lithium',7,1,'metal',1],[4,'Be','Beryllium',9,2,'metal',2],[5,'B','Boron',11,13,'metalloid',null],[6,'C','Carbon',12,14,'nonmetal',null],[7,'N','Nitrogen',14,15,'nonmetal',-3],[8,'O','Oxygen',16,16,'nonmetal',-2],[9,'F','Fluorine',19,17,'nonmetal',-1],[10,'Ne','Neon',20,18,'noble',0],
+ [11,'Na','Sodium',23,1,'metal',1],[12,'Mg','Magnesium',24,2,'metal',2],[13,'Al','Aluminum',27,13,'metal',3],[14,'Si','Silicon',28,14,'metalloid',null],[15,'P','Phosphorus',31,15,'nonmetal',-3],[16,'S','Sulfur',32,16,'nonmetal',-2],[17,'Cl','Chlorine',35,17,'nonmetal',-1],[18,'Ar','Argon',40,18,'noble',0],[19,'K','Potassium',39,1,'metal',1],[20,'Ca','Calcium',40,2,'metal',2]]
+ .map(([Z,sym,name,A,g,cat,ion])=>({Z,sym,name,A,g,cat,ion}));
+const EL=Object.fromEntries(E.map(e=>[e.sym,e]));
+function shells(n){const out=[];let r=n;for(const cap of [2,8,8,2]){if(r<=0)break;const k=Math.min(cap,r);out.push(k);r-=k}return out}
+const cfg=n=>shells(n).join('-')||'0';
+const val=Z=>{const s=shells(Z);return s[s.length-1]};
+function behavior(e){const v=val(e.Z);if(e.cat==='noble')return 'already has a stable, full outer shell; rarely forms ions';
+ if(e.ion==null)return 'usually shares electrons instead of forming simple ions';
+ return e.ion>0?`usually loses ${v} electron${v>1?'s':''} → ${e.sym}${sup(e.ion)}`:`usually gains ${8-v} electron${8-v>1?'s':''} → ${e.sym}${sup(e.ion)}`}
+
+
+/* ---------- electronegativity (Pauling scale) ---------- */
+const ENV={H:2.20,Li:0.98,Be:1.57,B:2.04,C:2.55,N:3.04,O:3.44,F:3.98,Na:0.93,Mg:1.31,Al:1.61,Si:1.90,P:2.19,S:2.58,Cl:3.16,K:0.82,Ca:1.00,Br:2.96};
+const ELX=Object.assign({},EL,{Br:{Z:35,sym:'Br',name:'Bromine',g:17,cat:'nonmetal'}});
+const NM=s=>ELX[s].name,isMet=s=>ELX[s].cat==='metal';
+const dEN=(a,b)=>Math.round(Math.abs(ENV[a]-ENV[b])*100)/100;
+const f2=x=>x.toFixed(2);
+const CLS=[['np','Nonpolar (or nearly nonpolar) covalent'],['p','Polar covalent'],['sp','Strongly polar covalent'],['ion','Substantial ionic character']];
+function okCls(a,b,c){const d=dEN(a,b),met=isMet(a)||isMet(b);
+ if(met&&d>1.7)return c==='ion';if(d<0.45)return c==='np';if(d<=0.55)return c==='np'||c==='p';if(d<1.5)return c==='p';if(d<=1.7)return c==='p'||c==='sp';return c==='sp'||c==='p'||(met&&c==='ion')}
+function bestCls(a,b){const d=dEN(a,b),met=isMet(a)||isMet(b);if(met&&d>1.7)return 'ion';if(d<0.45)return 'np';if(d<1.5)return 'p';return 'sp'}
+const clsName=k=>CLS.find(c=>c[0]===k)[1];
+
+/* ---------- bond simulator drawing ---------- */
+/* a,b = {sym,en}. opts: cloud(bool), delta(bool), arrow(bool), anim(bool), w(width), small */
+let GID=0;
+function bondSVG(a,b,o={}){const W=o.w||560,H=o.h||220,cx=W/2,cy=H/2,gap=Math.min(170,W*.3),xa=cx-gap/2,xb=cx+gap/2,id='g'+(++GID),d=b.en-a.en,ad=Math.abs(d),k=clamp(d/2,-1,1),dx=k*gap*.36,R=o.small?30:42;let s='';
+ s+=`<defs><radialGradient id="${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--dens)" stop-opacity=".75"/><stop offset=".55" stop-color="var(--dens)" stop-opacity=".32"/><stop offset="1" stop-color="var(--dens)" stop-opacity="0"/></radialGradient></defs>`;
+ if(o.cloud){const anim=o.anim&&!still()?`animation:shift .9s ease`:'';s+=`<g class="cloud" style="--dx:${f1(dx)}px;transform:translateX(${f1(dx)}px);${anim}"><ellipse cx="${cx}" cy="${cy}" rx="${f1(gap*.62+R*.4+ad*8)}" ry="${f1(R*1.35-ad*4)}" fill="url(#${id})"/>${ad>.05?`<ellipse cx="${f1(cx+Math.sign(d)*gap*.28)}" cy="${cy}" rx="${f1(R*.9+ad*6)}" ry="${f1(R*.85)}" fill="var(--dens)" opacity="${f1(Math.min(.35,ad*.18))}"/>`:''}</g>`}
+ s+=`<line x1="${xa}" y1="${cy}" x2="${xb}" y2="${cy}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="${o.cloud?'3 5':'0'}"/>`;
+ [[a,xa],[b,xb]].forEach(([at,x])=>{s+=`<circle cx="${x}" cy="${cy}" r="${R}" fill="var(--panel2)" stroke="var(--muted)" stroke-width="2"/><text x="${x}" y="${cy+(o.small?7:10)}" text-anchor="middle" font-size="${o.small?20:28}" font-weight="700" fill="var(--ink)">${at.sym}</text>${o.en!==false?`<text x="${x}" y="${cy+R+22}" text-anchor="middle" font-size="${o.small?11:13}" fill="var(--muted)">EN ${f2(at.en)}</text>`:''}`});
+ if(o.cloud){const px=lerp(xa,xb,.5+clamp(d/1.8,-1,1)*.28);[-6,6].forEach(off=>s+=`<circle class="cloud" style="--dx:0px" cx="${f1(px+off)}" cy="${cy}" r="5" fill="var(--ele)" stroke="var(--particle-edge)"/>`)}
+ if(o.delta&&ad>=.05){const op=ad<.45?.55:1,fsz=ad<.45?14:20,neg=d>0?xb:xa,pos=d>0?xa:xb;s+=`<text x="${pos}" y="${cy-R-14}" text-anchor="middle" font-size="${fsz}" font-weight="700" fill="var(--pos)" opacity="${op}">δ+</text><text x="${neg}" y="${cy-R-14}" text-anchor="middle" font-size="${fsz}" font-weight="700" fill="var(--neg)" opacity="${op}">δ−</text>`}
+ if(o.arrow&&ad>=.05){const y=cy-R-(o.delta?44:22),from=d>0?xa:xb,to=d>0?xb:xa,dir=Math.sign(to-from),x1=from+dir*6,x2=to-dir*6;s+=dipole(x1,x2,y,ad<.45?.5:1)}
+ else if(o.arrow&&ad<.05)s+=`<text x="${cx}" y="${cy-R-22}" text-anchor="middle" font-size="13" fill="var(--muted)">no significant bond dipole</text>`;
+ return `<svg class="big" viewBox="0 0 ${W} ${H}" role="img" aria-label="${a.sym}–${b.sym} bond: electronegativity ${f2(a.en)} and ${f2(b.en)}, difference ${f2(Math.abs(d))}.${ad>=.05?` Electron density is shifted toward ${d>0?b.sym:a.sym}.`:' Electron density is shared equally.'}">${s}</svg>`}
+function dipole(x1,x2,y,op=1){const dir=Math.sign(x2-x1);return `<g opacity="${op}" stroke="var(--accent)" stroke-width="3" fill="none"><line x1="${f1(x1)}" y1="${y}" x2="${f1(x2-dir*10)}" y2="${y}"/><line x1="${f1(x1+dir*14)}" y1="${y-8}" x2="${f1(x1+dir*14)}" y2="${y+8}"/></g><path d="M${f1(x2)},${y} l${-dir*14},-7 v14 z" fill="var(--accent)" opacity="${op}"/>`}
+const B=(x,y,o)=>bondSVG({sym:x,en:ENV[x]},{sym:y,en:ENV[y]},o);
+
+/* ---------- glossary ---------- */
+const GL=[['covalent bond','A bond formed when two atoms share a pair of electrons.',()=>B('H','H',{cloud:1,small:1,w:300,h:150})],
+ ['polar covalent bond','A covalent bond with unequal sharing: the electrons spend more time near the more electronegative atom.',()=>B('H','Cl',{cloud:1,delta:1,small:1,w:300,h:150})],
+ ['nonpolar covalent bond','A covalent bond with approximately equal sharing, as between identical atoms.',()=>B('Cl','Cl',{cloud:1,small:1,w:300,h:150})],
+ ['electronegativity','How strongly an atom attracts the shared electrons in a bond (Pauling scale; fluorine is highest, 3.98).',()=>'F 3.98 · O 3.44 · Cl 3.16 · H 2.20'],
+ ['electron density','Where the shared electrons are most likely to be found. Shown as grey shading: darker = more likely.',()=>B('H','F',{cloud:1,small:1,w:300,h:150})],
+ ['shared electron pair','The two electrons in a covalent bond, attracted by both nuclei.',()=>B('H','H',{cloud:1,small:1,w:300,h:150})],
+ ['equal sharing','Both atoms attract the shared pair equally (ΔEN ≈ 0).',()=>'H—H, Cl—Cl, O=O'],
+ ['unequal sharing','One atom attracts the shared pair more strongly, so the electron density shifts toward it.',()=>'H—Cl, O—H, H—F'],
+ ['partial positive charge','δ+: a small positive charge on the less electronegative atom. Smaller than a full + ionic charge.',()=>'<span class="formula">Hδ+ — Clδ−</span>'],
+ ['partial negative charge','δ−: a small negative charge on the more electronegative atom. Smaller than a full − ionic charge.',()=>'<span class="formula">Hδ+ — Fδ−</span>'],
+ ['bond dipole','The separation of partial charges in a polar bond, drawn as an arrow with a crossed tail at δ+ pointing toward δ−.',()=>B('H','Cl',{cloud:1,delta:1,arrow:1,small:1,w:300,h:170})],
+ ['electronegativity difference','ΔEN = |EN₁ − EN₂|. Bigger difference → more unequal sharing.',()=>'<span class="eq">H—Cl: |3.16 − 2.20| = 0.96</span>']];
+const GDEF=Object.fromEntries(GL.map(g=>[g[0],g[1]]));
+const T=(w,l)=>`<button class="term" data-term="${w}">${l||w}</button>`;
+let glossSel=0;
+function renderGloss(){const g=GL[glossSel];$('#gloss').innerHTML=`<div class="row" style="justify-content:space-between"><h3>Glossary</h3><button class="btn ghost sm" id="glossClose">Close</button></div><div class="glossterms">${GL.map((x,i)=>`<button data-g="${i}" aria-pressed="${i===glossSel}">${x[0]}</button>`).join('')}</div><div class="glossdef" aria-live="polite"><div style="flex:1 1 260px"><b style="text-transform:capitalize">${g[0]}</b><p>${g[1]}</p></div><div style="max-width:320px;flex:1 1 220px">${g[2]()}</div></div>`;
+ $$('[data-g]').forEach(b=>b.onclick=()=>{glossSel=+b.dataset.g;renderGloss()});$('#glossClose').onclick=()=>toggleGloss(false)}
+function toggleGloss(on){$('#gloss').hidden=!on;$('#glossBtn').setAttribute('aria-expanded',String(on));if(on)renderGloss()}
+/* ---------- shared UI helpers ---------- */
+function hint(id,text){if(S.level===4)return '';if(S.level===1)return `<p class="hint"><b>Hint:</b> ${text}</p>`;
+ return `<div><button class="btn ghost sm" data-hint="${id}" aria-expanded="false">Show hint</button><p class="hint" id="h-${id}" hidden><b>Hint:</b> ${text}</p></div>`}
+const starter=t=>S.level<=2?`<p class="starter">Sentence starter: ${t}</p>`:'';
+function mcHTML(key,q,st,opts={}){const a=st[key];const ok=a!=null&&q.o[a][1];
+ return `<fieldset class="mc" data-mc="${key}"><legend>${q.q}</legend>${sshuf(q.o.length,key).map(i=>`<label class="opt"><input type="radio" name="mc-${key}" value="${i}" ${a===i?'checked':''}><span>${q.o[i][0]}</span></label>`).join('')}
+ <p class="fb ${a==null?'':ok?'ok':'no'}" aria-live="polite">${a==null?'':(ok?'Correct. ':'Not quite. ')+(q.o[a][2]||'')}</p></fieldset>`}
+function wireMC(root,st,qs,after){$$('[data-mc]',root).forEach(fs=>{const key=fs.dataset.mc;$$('input',fs).forEach(r=>r.onchange=()=>{st[key]=+r.value;save();after?after():null})})}
+
+/* ---------- Bohr + Lewis drawings ---------- */
+function bohr(Z,ne,opts={}){const e=Object.values(EL).find(x=>x.Z===Z),N=e.A-Z,q=Z-ne,sh=shells(ne),R=[44,66,88,110];let s=`<svg class="atom" viewBox="0 0 260 260" role="img" aria-label="${e.name} ${q?'ion':'atom'}: ${Z} protons, ${N} neutrons, ${ne} electrons in shells ${cfg(ne)}">`;
+ const used=Math.max(sh.length,shells(Z).length);
+ for(let i=0;i<used;i++)s+=`<circle cx="130" cy="130" r="${R[i]}" fill="none" stroke="var(--line)" stroke-width="1.5" ${i>=sh.length?'stroke-dasharray="4 4"':''}/>`;
+ if(q)s+=`<circle cx="130" cy="130" r="${R[Math.max(0,sh.length-1)]+10}" fill="none" stroke="${q>0?'var(--cat)':'var(--an)'}" stroke-width="3" stroke-dasharray="7 5"/>`;
+ s+=`<circle cx="130" cy="130" r="28" fill="var(--panel2)" stroke="var(--muted)"/><text x="130" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="var(--pro)">${Z} p⁺</text><text x="130" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="var(--neu)">${N} n⁰</text>`;
+ sh.forEach((c,i)=>{for(let k=0;k<c;k++){const a=(-90+k*360/c+i*14)*Math.PI/180;s+=`<circle cx="${f1(130+R[i]*Math.cos(a))}" cy="${f1(130+R[i]*Math.sin(a))}" r="5.5" fill="var(--ele)" stroke="var(--particle-edge)"/>`}});
+ s+=`<text x="252" y="26" text-anchor="end" font-size="22" font-weight="700" fill="${q>0?'var(--cat)':q<0?'var(--an)':'var(--ink)'}">${e.sym}${sup(q)}</text>`;
+ return s+'</svg>'}
+function lewis(sym,dots,q){let s=`<svg class="lewis" viewBox="0 0 150 90" role="img" aria-label="Lewis diagram of ${sym}${q?sup(q):''} with ${q>0?0:dots} dots">`;
+ const cx=75,cy=47,D=[[0,-24],[24,0],[0,24],[-24,0]];
+ if(q>0){s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text><text x="${cx+22}" y="${cy-8}" font-size="16" font-weight="700" fill="var(--cat)">${sup(q)}</text>`;return s+'</svg>'}
+ const n=q<0?8:dots;for(let side=0;side<4;side++){const cnt=(n>side?1:0)+(n>side+4?1:0),[dx,dy]=D[side];
+  for(let j=0;j<cnt;j++){const o=cnt===2?(j?6:-6):0,x=cx+dx+(side%2===0?o:0),y=cy+dy+(side%2===1?o:0)-1;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.6" fill="var(--ele)"/>`}}
+ s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text>`;
+ if(q<0)s+=`<text x="${cx-40}" y="${cy+12}" font-size="40" fill="var(--muted)">[</text><text x="${cx+30}" y="${cy+12}" font-size="40" fill="var(--muted)">]</text><text x="${cx+44}" y="${cy-14}" font-size="16" font-weight="700" fill="var(--an)">${sup(q)}</text>`;
+ return s+'</svg>'}
+
+
+const mcOK=(q,st,k)=>st[k]!=null&&q.o[st[k]][1];
+
+/* ---------- Module 1: equal vs unequal sharing ---------- */
+const M1Q={H2:[{q:'Are the shared electrons attracted equally to both hydrogen atoms?',o:[['Yes',1,'Both atoms are identical, so they pull equally.'],['No, more toward the left atom',0,'Identical atoms pull with equal strength.'],['No, more toward the right atom',0,'Identical atoms pull with equal strength.']]},
+  {q:'Does one hydrogen atom develop a partial negative charge?',o:[['No',1,'With equal sharing, there is no charge separation.'],['Yes',0,'Neither atom gets more of the electron density.']]},
+  {q:'Is the H—H bond polar or nonpolar?',o:[['Nonpolar covalent',1,'Equal sharing → nonpolar.'],['Polar covalent',0,'The electron density is symmetrical, so it is nonpolar.'],['Ionic',0,'No electrons are transferred; they are shared.']]}],
+ HCl:[{q:'Which atom attracts the shared electrons more strongly?',o:[['Chlorine',1,'The density cloud is concentrated toward Cl.'],['Hydrogen',0,'Look at where the grey density is darkest.'],['Both equally',0,'The cloud is not symmetrical.']]},
+  {q:'Which atom becomes partially negative (δ−)?',o:[['Chlorine',1,'More electron density around Cl → δ−.'],['Hydrogen',0,'Hydrogen loses some electron density, so it is δ+.']]}]};
+const m1Done=()=>S.m1.shown.H2&&S.m1.shown.HCl&&['H2','HCl'].every(k=>M1Q[k].every((q,i)=>mcOK(q,S.m1.q,k+i)));
+function m1(){const st=S.m1,tab=st.tab,isH=tab==='H2',sh=!!st.shown[tab],qs=M1Q[tab],allQ=qs.every((q,i)=>mcOK(q,st.q,tab+i));
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 1 · 6 min</p><h2>Equal vs. unequal electron sharing</h2><p>Every ${T('covalent bond')} is a shared pair of electrons. But is it always shared fairly? Reveal the ${T('electron density')} and find out.</p></div></div>
+ <div class="wide"><div class="card"><div class="chips" role="group" aria-label="Choose a bond"><button data-tab="H2" aria-pressed="${isH}">A: Hydrogen, H₂${st.shown.H2?' ✓':''}</button><button data-tab="HCl" aria-pressed="${!isH}">B: Hydrogen chloride, HCl${st.shown.HCl?' ✓':''}</button></div>
+  <div class="stage">${isH?B('H','H',{cloud:sh,anim:1,delta:sh&&!isH}):B('H','Cl',{cloud:sh,anim:1,delta:sh&&allQ})}</div>
+  <div class="row"><button class="btn" id="showD">${sh?'↻ Replay electron distribution':'Show electron distribution'}</button></div>
+  <p class="caption">Grey shading = electron density: darker means the shared electrons are more likely to be found there. Electrons are not parked in fixed spots; the shading shows where they spend more time. The two grey dots mark the shared pair.</p>
+  ${sh&&allQ?(isH?'<p class="note ok"><b>A nonpolar covalent bond</b> has an approximately equal distribution of bonding electrons between the bonded atoms. H₂ is an example: both atoms have the same electronegativity.</p>':'<p class="note ok"><b>A polar covalent bond</b> involves unequal electron sharing because the atoms have different electronegativities. Chlorine attracts the pair more strongly and becomes δ−; hydrogen becomes δ+: <b>Hδ+ — Clδ−</b>.</p>'):''}</div>
+ <div class="stack"><div class="card"><h3>Questions</h3>${sh?qs.map((q,i)=>mcHTML(tab+i,q,st.q)).join(''):'<p class="muted">Show the electron distribution first.</p>'}</div>
+  ${st.shown.H2&&st.shown.HCl&&m1Done()?`<div class="card"><h3>Compare</h3><div class="tablewrap"><table><thead><tr><th>Nonpolar covalent bond</th><th>Polar covalent bond</th></tr></thead><tbody><tr><td>Approximately equal sharing</td><td>Unequal sharing</td></tr><tr><td>Little or no bond dipole</td><td>Has a bond dipole</td></tr><tr><td>No significant charge separation</td><td>Partial charges (δ+, δ−)</td></tr><tr><td>Example: H₂</td><td>Example: HCl</td></tr></tbody></table></div></div>`:''}
+  <div class="note mis"><b>Misconceptions:</b> a polar bond is <b>not</b> a complete electron transfer (that would be ionic). And nonpolar bonds still contain shared electrons, just evenly distributed.</div></div></div></section>`}
+function m1w(){const st=S.m1;$$('[data-tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.tab;save();show('m1',true)});$('#showD').onclick=()=>{st.shown[st.tab]=1;save();show('m1',true)};wireMC($('#views'),st.q,null,()=>show('m1',true))}
+
+/* ---------- Module 2: electronegativity ---------- */
+const PT_COLS=[1,2,13,14,15,16,17,18];
+function periodOf(Z){return Z<=2?1:Z<=10?2:Z<=18?3:Z<=36?4:5}
+const M2Q={hc:{q:'Hydrogen (2.20) and chlorine (3.16): which atom has the stronger attraction for shared electrons?',o:[['Chlorine',1,'The higher electronegativity wins the tug-of-war.'],['Hydrogen',0,'2.20 is lower than 3.16.'],['Neither',0,'Different values mean different attraction.']]},
+ tr:{q:'How can an element’s location on the periodic table help predict its ability to attract bonding electrons?',o:[['Electronegativity generally increases left to right across a period and decreases down a group, so elements near fluorine (upper right) attract most strongly.',1,'Fluorine (3.98) is the highest; elements far to the lower left (like K, 0.82) are lowest.'],['Elements lower in a group always attract more strongly.',0,'Down a group, electronegativity generally decreases.'],['Metals attract bonding electrons more strongly than nonmetals.',0,'Nonmetals generally have higher electronegativity.']]}};
+const m2Done=()=>mcOK(M2Q.hc,S.m2.q,'hc')&&mcOK(M2Q.tr,S.m2.q,'tr')&&Object.keys(S.m2.seenPairs).length>=2;
+function m2(){const st=S.m2;let cells='';PT_COLS.forEach(g=>cells+=`<span class="gh">${g}</span>`);
+ for(let p=1;p<=4;p++)PT_COLS.forEach(g=>{const el=Object.values(ELX).find(x=>x.g===g&&periodOf(x.Z)===p&&(p<4||x.Z<=20||x.sym==='Br'));const en=el&&ENV[el.sym];
+  cells+=el?`<button class="elb ${el.cat} enb" style="--enx:${en?(en/4).toFixed(2):0}" data-el="${el.sym}" aria-pressed="${el.sym===st.a||el.sym===st.b}" aria-label="${el.name}: electronegativity ${en?en.toFixed(2):'not assigned'}"><span class="z">${el.sym}</span><span class="s" style="font-size:.95rem">${en?en.toFixed(2):'—'}</span></button>`:`<span class="gap"></span>`});
+ const a=st.a,b=st.b,d=dEN(a,b);
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 2 · 7 min</p><h2>Discover electronegativity</h2><p>${T('electronegativity','Electronegativity')} measures how strongly an atom attracts the shared electrons in a bond. Click two elements to compare them in the bond simulator.</p></div></div>
+ <div class="grid2"><div class="card"><div class="row" style="justify-content:space-between"><h3>Electronegativity (Pauling scale)</h3><span class="small muted">Next click sets: <b>${st.pickB?'second atom':'first atom'}</b></span></div>
+  <div class="tablewrap"><div class="ptable" style="position:relative">${cells}</div></div>
+  <svg viewBox="0 0 540 54" style="width:100%;max-width:540px;height:auto" role="img" aria-label="Trend arrows: electronegativity increases left to right and decreases down a group"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs><line x1="20" y1="16" x2="380" y2="16" stroke="var(--accent)" stroke-width="3" marker-end="url(#ah)"/><text x="20" y="40" font-size="13" fill="var(--ink)">increases across a period →</text><line x1="470" y1="4" x2="470" y2="48" stroke="var(--accent)" stroke-width="3" marker-end="url(#ah)"/><text x="462" y="40" font-size="13" text-anchor="end" fill="var(--ink)">decreases down a group ↓</text></svg>
+  <p class="small muted">Darker tiles = higher electronegativity. Fluorine is highest (3.98). Noble gases (—) have no assigned value on this scale for most purposes, so none are shown. Reference Table S rounds these values to one decimal place.</p></div>
+ <div class="stack"><div class="card"><h3>${NM(a)} + ${NM(b)}</h3>${B(a,b,{cloud:1,anim:1,delta:1})}<div class="readout"><div class="ro"><span>${a} electronegativity</span><b>${f2(ENV[a])}</b></div><div class="ro"><span>${b} electronegativity</span><b>${f2(ENV[b])}</b></div><div class="ro"><span>Stronger attraction</span><b>${d<0.005?'equal':ENV[a]>ENV[b]?a:b}</b></div></div></div>
+  <div class="card"><h3>Questions</h3>${mcHTML('hc',M2Q.hc,st.q)}${mcHTML('tr',M2Q.tr,st.q)}<p class="small muted">Compare at least two different pairs to complete this module (${Object.keys(st.seenPairs).length}/2).</p></div></div></div></section>`}
+function m2w(){const st=S.m2;$$('[data-el]').forEach(b=>b.onclick=()=>{const e=b.dataset.el;if(!ENV[e]){return}if(st.pickB)st.b=e;else st.a=e;st.pickB=!st.pickB;if(st.a!==st.b)st.seenPairs[[st.a,st.b].sort().join('-')]=1;save();show('m2',true)});wireMC($('#views'),st.q,null,()=>show('m2',true))}
+
+/* ---------- Module 3: electronegativity difference ---------- */
+const P3=()=>short()?[['H','H'],['C','H'],['O','H'],['H','Cl'],['H','F']]:[['H','H'],['Cl','Cl'],['C','H'],['N','H'],['O','H'],['H','Cl'],['C','O'],['H','F']];
+const k3=p=>p.join('-');
+const m3Done=()=>P3().every(p=>S.m3.done[k3(p)]);
+const ENLIST=Object.keys(ENV).sort((x,y)=>ENV[x]-ENV[y]);
+let m3fb='',m3ok=false;
+function m3(){const st=S.m3,ps=P3();st.ti=clamp(st.ti,0,ps.length-1);const [a,b]=ps[st.ti],k=k3([a,b]),an=st.ans[k]||{},done=!!st.done[k],d=dEN(a,b),fa=st.free.a,fb2=st.free.b,fd=dEN(fa,fb2),fc=bestCls(fa,fb2);
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 3 · 8 min</p><h2>Calculate electronegativity difference</h2><p><span class="formula" style="font-size:1.15rem">ΔEN = |EN₁ − EN₂|</span>. The absolute value bars make the difference positive. Guided example: H—Cl → |3.16 − 2.20| = <b>0.96</b> → polar covalent.</p></div></div>
+ <div class="tchips" role="group" aria-label="Bonds">${ps.map((p,i)=>`<button data-ti="${i}" aria-current="${i===st.ti}" class="${st.done[k3(p)]?'ok':''}">${p[0]}—${p[1]}${st.done[k3(p)]?' ✓':''}</button>`).join('')}</div>
+ <div class="wide"><div class="card"><div class="row" style="justify-content:space-between"><h3>The ${a}—${b} bond</h3>${done?'<span class="badge ok">done ✓</span>':''}</div>
+  ${B(a,b,{cloud:done,delta:done,arrow:done})}
+  <div class="readout"><div class="ro"><span>${NM(a)} (${a})</span><b>${f2(ENV[a])}</b></div><div class="ro"><span>${NM(b)} (${b})</span><b>${f2(ENV[b])}</b></div></div>
+  <div class="stack" style="gap:10px">
+   <div><b>1. Which atom is more electronegative?</b><div class="chips" role="group" aria-label="More electronegative atom">${[a,b,'equal'].filter((x,i,ar)=>ar.indexOf(x)===i).map(x=>`<button data-more="${x}" aria-pressed="${an.more===x}" ${done?'disabled':''}>${x==='equal'?'Equal':x}</button>`).join('')}</div></div>
+   <div><b>2. Subtract the smaller value from the larger value.</b>${S.level<=2?`<p class="small muted">Formula help: |${f2(Math.max(ENV[a],ENV[b]))} − ${f2(Math.min(ENV[a],ENV[b]))}| = ?</p>`:''}<label class="fld" style="max-width:200px">ΔEN<input id="dIn" inputmode="decimal" autocomplete="off" value="${esc(an.diff||'')}" ${done?'disabled class="ok"':''}></label></div>
+   <div><b>3. Classify the bond.</b><select id="cIn" aria-label="Bond classification" ${done?'disabled':''}><option value="">Choose…</option>${CLS.map(([v,l])=>`<option value="${v}" ${an.cls===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   ${done?'':'<button class="btn" id="m3chk" style="justify-self:start">Check</button>'}</div>
+  <p class="fb ${m3ok?'ok':'no'}" aria-live="polite">${esc(m3fb)}</p>
+  ${done?`<p class="note ok">ΔEN = ${f2(d)} → <b>${clsName(bestCls(a,b))}</b>. ${d<0.005?'Equal electronegativity: the shared pair is shared equally.':d<0.45?`${ENV[a]>ENV[b]?a:b} pulls only slightly harder, so this bond is commonly treated as nearly nonpolar.`:`${ENV[a]>ENV[b]?NM(a):NM(b)} attracts the shared pair more strongly and becomes δ−.`}${a+b==='HF'?' Even though ΔEN > 1.7, H—F is a strongly polar <b>covalent</b> bond, not ionic.':''}${st.ti<ps.length-1?' <button class="btn sm" id="m3next">Next bond ▶</button>':''}</p>`:''}</div>
+ <div class="stack"><div class="card"><h3>Instructional ranges (approximate)</h3><div class="tablewrap"><table><tbody><tr><td>ΔEN 0.0–0.4</td><td>Typically nonpolar or nearly nonpolar covalent</td></tr><tr><td>ΔEN 0.5–1.7</td><td>Typically polar covalent</td></tr><tr><td>ΔEN &gt; about 1.7</td><td>Often substantial ionic character (between a metal and a nonmetal)</td></tr></tbody></table></div>
+  <p class="note mis small"><b>Approximate, not laws:</b> bonding is a continuum. Values near a boundary can be justified either way, and H—F (1.78) is still a strongly polar covalent bond. C—H (0.35) is different elements but nearly nonpolar.</p>${hint('m3'+k,`Larger value: ${f2(Math.max(ENV[a],ENV[b]))}. Smaller: ${f2(Math.min(ENV[a],ENV[b]))}. Subtract, then compare the result with the ranges.`)}</div>
+  <div class="card"><h3>Bond Polarity Calculator</h3><div class="row"><label class="fld">First atom<select id="fa">${ENLIST.map(e=>`<option value="${e}" ${e===fa?'selected':''}>${NM(e)} (${e})</option>`).join('')}</select></label><label class="fld">Second atom<select id="fb">${ENLIST.map(e=>`<option value="${e}" ${e===fb2?'selected':''}>${NM(e)} (${e})</option>`).join('')}</select></label></div>
+  <div class="readout"><div class="ro"><span>${fa} EN</span><b>${f2(ENV[fa])}</b></div><div class="ro"><span>${fb2} EN</span><b>${f2(ENV[fb2])}</b></div><div class="ro"><span>Difference</span><b>${f2(fd)}</b></div><div class="ro"><span>Classification</span><b style="font-size:.9rem">${clsName(fc)}</b></div></div>
+  <p class="small">${fd<0.005?'Equal electronegativity: electrons are shared equally.':`${ENV[fa]>ENV[fb2]?NM(fa):NM(fb2)} attracts the shared electrons more strongly${fc==='ion'?'; this metal–nonmetal pair likely transfers electrons (substantial ionic character), so it is not an ordinary covalent bond':' and develops a partial negative charge'}.`} Bond categories are approximate.</p></div></div></div></section>`}
+function m3w(){const st=S.m3,ps=P3(),[a,b]=ps[st.ti],k=k3([a,b]);const an=st.ans[k]=st.ans[k]||{};
+ $$('[data-ti]').forEach(x=>x.onclick=()=>{st.ti=+x.dataset.ti;m3fb='';m3ok=false;save();show('m3',true)});
+ $$('[data-more]').forEach(x=>x.onclick=()=>{an.more=x.dataset.more;save();show('m3',true)});
+ const di=$('#dIn');if(di)di.oninput=()=>{an.diff=di.value;save()};const ci=$('#cIn');if(ci)ci.onchange=()=>{an.cls=ci.value;save()};
+ const ch=$('#m3chk');if(ch)ch.onclick=()=>{const d=dEN(a,b),more=d<0.005?'equal':ENV[a]>ENV[b]?a:b,v=parseFloat(String(an.diff||'').replace(',','.'));
+  if(!an.more){m3fb='Step 1: choose the more electronegative atom.';m3ok=false}
+  else if(an.more!==more){m3fb=more==='equal'?'Both atoms are the same element, so their electronegativities are equal.':`Compare the values: ${more} has the larger electronegativity (${f2(ENV[more])}).`;m3ok=false}
+  else if(isNaN(v)){m3fb='Step 2: enter the electronegativity difference.';m3ok=false}
+  else if(v<0){m3fb='Use the absolute value: the difference is always positive. Subtract the smaller electronegativity value from the larger value.';m3ok=false}
+  else if(Math.abs(v-d)>0.006){m3fb='Subtract the smaller electronegativity value from the larger value.';m3ok=false}
+  else if(!an.cls){m3fb='Step 3: classify the bond.';m3ok=false}
+  else if(!okCls(a,b,an.cls)){m3fb=d<0.45?`ΔEN = ${f2(d)} is small: the atoms pull almost equally, so the sharing is nearly equal (nonpolar or nearly nonpolar).`:a+b==='HF'||b+a==='HF'?'H and F are both nonmetals sharing electrons. ΔEN = 1.78 makes this strongly polar covalent, not ionic.':`ΔEN = ${f2(d)} means one atom pulls noticeably harder, so the electrons are shared unequally: polar covalent.`;m3ok=false}
+  else{st.done[k]=1;m3fb=`✓ Correct! |${f2(Math.max(ENV[a],ENV[b]))} − ${f2(Math.min(ENV[a],ENV[b]))}| = ${f2(d)}.`;m3ok=true}save();show('m3',true)};
+ const nx=$('#m3next');if(nx)nx.onclick=()=>{st.ti++;m3fb='';m3ok=false;save();show('m3',true)};
+ $('#fa').onchange=e=>{st.free.a=e.target.value;save();show('m3',true)};$('#fb').onchange=e=>{st.free.b=e.target.value;save();show('m3',true)}}
+
+/* ---------- Module 4: partial charges and dipoles ---------- */
+const PRE={HCl:['H','Cl'],HF:['H','F'],H2:['H','H']};
+const CH4L=()=>short()?[['H','Cl'],['O','H'],['N','H']]:[['H','Cl'],['O','H'],['N','H'],['C','O'],['H','F']];
+const m4Done=()=>['HCl','HF','H2'].every(p=>S.m4.seen[p])&&CH4L().every(p=>S.m4.chDone[k3(p)]);
+let m4tok=null,m4fb='',m4ok=false,m4ci=0;
+function simHTML(){const st=S.m4,p=PRE[st.preset],sa=p&&Math.abs(ENV[p[0]]-st.ena)<0.005&&Math.abs(ENV[p[1]]-st.enb)<0.005?p:['A','B'],d=Math.abs(st.enb-st.ena);
+ return `${bondSVG({sym:sa[0],en:st.ena},{sym:sa[1],en:st.enb},{cloud:1,delta:1,arrow:1})}<div class="readout"><div class="ro"><span>ΔEN</span><b>${f2(d)}</b></div><div class="ro"><span>δ−</span><b>${d<0.05?'none':st.enb>st.ena?sa[1]:sa[0]}</b></div><div class="ro"><span>δ+</span><b>${d<0.05?'none':st.enb>st.ena?sa[0]:sa[1]}</b></div><div class="ro"><span>Bond</span><b style="font-size:.85rem">${d<0.05?'nonpolar':d<0.45?'nearly nonpolar':d<=1.7?'polar covalent':'strongly polar'}</b></div></div>`}
+function chSVG(a,b,c){const W=520,H=200,xa=180,xb=340,cy=125;let s='';const tok=t=>t?`<text text-anchor="middle" font-size="22" font-weight="700" fill="${t==='+'?'var(--pos)':'var(--neg)'}">δ${t==='+'?'+':'−'}</text>`:'';
+ s+=`<line x1="${xa}" y1="${cy}" x2="${xb}" y2="${cy}" stroke="var(--muted)" stroke-width="2"/>`;
+ [[a,xa,'a',c.pa],[b,xb,'b',c.pb]].forEach(([sym,x,id,t])=>{s+=`<g class="dz" tabindex="0" role="button" data-at="${id}" data-key="dz${id}" aria-label="${NM(sym)} atom${t?', labeled δ'+(t==='+'?' plus':' minus'):''}. Press Enter to place the selected label."><circle cx="${x}" cy="${cy}" r="40" fill="var(--panel2)" stroke="var(--muted)" stroke-width="2"/><text x="${x}" y="${cy+10}" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">${sym}</text><rect x="${x-30}" y="${cy-88}" width="60" height="32" rx="6" fill="transparent" stroke="var(--line)" stroke-dasharray="4 3"/><g transform="translate(${x},${cy-64})">${tok(t)}</g></g>`});
+ if(c.arr==='r'||c.arr==='l')s+=dipole(c.arr==='r'?xa+10:xb-10,c.arr==='r'?xb-10:xa+10,cy+66);
+ return `<svg class="big" viewBox="0 0 ${W} ${H+10}" role="group" aria-label="${a}—${b} bond: place partial charges and choose the dipole arrow">${s}</svg>`}
+function m4(){const st=S.m4,cl=CH4L();m4ci=clamp(m4ci,0,cl.length-1);const [a,b]=cl[m4ci],k=k3([a,b]),c=st.ch[k]||{},dn=!!st.chDone[k];
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 4 · 7 min</p><h2>Partial charges and bond dipoles</h2><p>Slide each atom's electronegativity and watch the electron density, the ${T('partial negative charge','δ−')} and ${T('partial positive charge','δ+')} labels, and the ${T('bond dipole')} arrow respond.</p></div></div>
+ <div class="wide"><div class="card"><div class="chips" role="group" aria-label="Investigations">${Object.keys(PRE).map(p=>`<button data-pre="${p}" aria-pressed="${st.preset===p}">${{HCl:'A: HCl',HF:'B: HF',H2:'C: H₂'}[p]}${st.seen[p]?' ✓':''}</button>`).join('')}</div>
+  <div class="stage" id="simBox">${simHTML()}</div>
+  <div class="fields"><label class="fld">Left atom electronegativity: <output id="oa">${f2(st.ena)}</output><input type="range" id="sa" min="0.7" max="4" step="0.01" value="${st.ena}"></label><label class="fld">Right atom electronegativity: <output id="ob">${f2(st.enb)}</output><input type="range" id="sb" min="0.7" max="4" step="0.01" value="${st.enb}"></label></div>
+  <p class="note small"><b>Dipole arrow convention (chemistry):</b> the crossed tail sits at the δ+ end, and the arrowhead points toward the δ−, more electronegative atom. Some physics books draw dipole-moment vectors the opposite way.</p></div>
+ <div class="stack"><div class="card"><h3>Your turn: label the bond</h3><div class="tchips" role="group" aria-label="Bonds to label">${cl.map((p,i)=>`<button data-ci="${i}" aria-current="${i===m4ci}" class="${st.chDone[k3(p)]?'ok':''}">${p[0]}—${p[1]}${st.chDone[k3(p)]?' ✓':''}</button>`).join('')}</div>
+  <div class="row"><button class="tok" draggable="true" data-tok="+" aria-pressed="${m4tok==='+'}" style="color:var(--pos)">δ+</button><button class="tok" draggable="true" data-tok="-" aria-pressed="${m4tok==='-'}" style="color:var(--neg)">δ−</button><span class="small muted" style="flex:1 1 180px">Drag a label onto an atom, or select it and then click the atom.</span></div>
+  ${chSVG(a,b,c)}
+  <div class="chips" role="group" aria-label="Dipole arrow"><button data-arr="l" aria-pressed="${c.arr==='l'}">Arrow ← toward ${a}</button><button data-arr="r" aria-pressed="${c.arr==='r'}">Arrow → toward ${b}</button><button data-arr="n" aria-pressed="${c.arr==='n'}">No dipole</button></div>
+  <div class="row"><button class="btn sm" id="m4chk" ${dn?'disabled':''}>Check</button><button class="btn ghost sm" id="m4clr">Clear</button></div><p class="fb ${m4ok||dn?'ok':'no'}" aria-live="polite">${dn&&!m4fb?'✓ Done.':esc(m4fb)}</p>
+  ${hint('m4'+k,`EN: ${a} ${f2(ENV[a])}, ${b} ${f2(ENV[b])}. The larger value gets δ−, and the arrow points toward it.`)}</div>
+  <div class="note mis"><b>Misconceptions:</b> the more electronegative atom becomes partially <b>negative</b>, not positive. And δ+/δ− are partial charges, much smaller than the full charges of ions like Na⁺ and Cl⁻.</div></div></div></section>`}
+function m4w(){const st=S.m4,cl=CH4L(),[a,b]=cl[m4ci],k=k3([a,b]);const c=st.ch[k]=st.ch[k]||{};
+ const upd=()=>{$('#simBox').innerHTML=simHTML();$('#oa').textContent=f2(st.ena);$('#ob').textContent=f2(st.enb);save()};
+ $('#sa').oninput=e=>{st.ena=+e.target.value;upd()};$('#sb').oninput=e=>{st.enb=+e.target.value;upd()};
+ $$('[data-pre]').forEach(x=>x.onclick=()=>{const p=x.dataset.pre;st.preset=p;st.ena=ENV[PRE[p][0]];st.enb=ENV[PRE[p][1]];st.seen[p]=1;save();show('m4',true)});
+ $$('[data-ci]').forEach(x=>x.onclick=()=>{m4ci=+x.dataset.ci;m4fb='';m4ok=false;m4tok=null;show('m4',true)});
+ const place=(at,t)=>{if(st.chDone[k])return;if(at==='a'){c.pa=t;if(c.pb===t)c.pb=''}else{c.pb=t;if(c.pa===t)c.pa=''}m4fb='';save();show('m4',true)};
+ $$('[data-tok]').forEach(x=>{x.onclick=()=>{m4tok=m4tok===x.dataset.tok?null:x.dataset.tok;show('m4',true)};x.ondragstart=e=>{try{e.dataTransfer.setData('text/plain',x.dataset.tok)}catch(z){}}});
+ $$('.dz').forEach(g=>{g.addEventListener('click',()=>{if(m4tok)place(g.dataset.at,m4tok)});g.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&m4tok){e.preventDefault();place(g.dataset.at,m4tok)}});g.addEventListener('dragover',e=>e.preventDefault());g.addEventListener('drop',e=>{e.preventDefault();const t=e.dataTransfer.getData('text/plain');if(t==='+'||t==='-')place(g.dataset.at,t)})});
+ $$('[data-arr]').forEach(x=>x.onclick=()=>{if(st.chDone[k])return;c.arr=x.dataset.arr;m4fb='';save();show('m4',true)});
+ $('#m4clr').onclick=()=>{if(st.chDone[k])return;st.ch[k]={};m4fb='';save();show('m4',true)};
+ $('#m4chk').onclick=()=>{const negA=ENV[a]>ENV[b],wantA=negA?'-':'+',wantB=negA?'+':'-',wantArr=negA?'l':'r';
+  if(!c.pa||!c.pb){m4fb='Place one δ+ and one δ− label.';m4ok=false}
+  else if(c.pa!==wantA){m4fb=`Reversed: ${negA?a:b} has the higher electronegativity (${f2(Math.max(ENV[a],ENV[b]))}), so it pulls the shared pair closer and becomes δ−.`;m4ok=false}
+  else if(!c.arr){m4fb='Now choose the bond dipole arrow.';m4ok=false}
+  else if(c.arr!==wantArr){m4fb=c.arr==='n'?'This bond is polar, so it has a bond dipole.':`The arrowhead should point toward the δ− atom (${negA?a:b}), with the crossed tail at δ+.`;m4ok=false}
+  else{st.chDone[k]=1;m4fb=`✓ Correct: ${a}${negA?'δ−':'δ+'} — ${b}${negA?'δ+':'δ−'}, arrow toward ${negA?a:b}.`;m4ok=true}save();show('m4',true)};
+ if(!st.seen[st.preset]){st.seen[st.preset]=1;save()}}
+
+/* ---------- Module 5: detective ---------- */
+const DQ5=[{id:1,tier:1,t:'mc',q:'Two identical chlorine atoms share electrons. Is the bond polar or nonpolar?',o:['Nonpolar','Polar','Ionic'],h:'Identical atoms have identical electronegativity.',x:'ΔEN = 0 → equal sharing → nonpolar covalent.'},
+ {id:5,tier:1,t:'mc',q:'A bond contains two atoms with equal electronegativities. What type of bond is formed?',o:['Nonpolar covalent','Polar covalent','Ionic'],h:'Equal pull means equal sharing.',x:'Equal electronegativity → equal sharing → nonpolar covalent.'},
+ {id:6,tier:1,t:'mc',q:'A bond has unequal electron distribution. What type of covalent bond is present?',o:['Polar covalent','Nonpolar covalent','Metallic'],h:'Unequal sharing creates partial charges.',x:'Unequal sharing = polar covalent.'},
+ {id:2,tier:2,t:'mc',q:'Hydrogen is bonded to oxygen. Which atom is partially negative?',o:['Oxygen','Hydrogen','Neither'],h:'Compare O = 3.44 with H = 2.20.',x:'O (3.44) is more electronegative than H (2.20), so O is δ−.'},
+ {id:7,tier:2,t:'mc',q:'Which atom receives δ− in an N—H bond?',o:['Nitrogen','Hydrogen','Both'],h:'Compare N = 3.04 with H = 2.20.',x:'N (3.04) > H (2.20), so nitrogen is δ−.'},
+ {id:4,tier:2,t:'n',q:'Calculate the electronegativity difference for C—O. (C = 2.55, O = 3.44)',a:0.89,h:'Subtract the smaller value from the larger value.',x:'|3.44 − 2.55| = 0.89.'},
+ {id:3,tier:3,t:'mc',q:'Which bond is more polar based on electronegativity difference: H—Cl or H—F?',o:['H—F','H—Cl','They are equally polar'],h:'Calculate both: H 2.20, Cl 3.16, F 3.98.',x:'H—F: 1.78 vs. H—Cl: 0.96. The larger difference is more polar.'},
+ {id:8,tier:3,t:'arrow',q:'Choose the correct bond dipole arrow for H—Cl.',h:'The arrowhead points toward the more electronegative atom; the crossed tail is at δ+.',x:'The arrow points toward chlorine, with the crossed tail at hydrogen.'}];
+const arrowOpt=i=>{const xa=60,xb=200,y=40;let s=`<text x="${xa}" y="86" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">H</text><text x="${xb}" y="86" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">Cl</text><line x1="${xa+18}" y1="78" x2="${xb-22}" y2="78" stroke="var(--muted)" stroke-width="2"/>`;
+ if(i===0)s+=dipole(xa,xb,y);else if(i===1)s+=dipole(xb,xa,y);else s+=`<text x="130" y="${y+5}" text-anchor="middle" font-size="13" fill="var(--muted)">no arrow (nonpolar)</text>`;return `<svg viewBox="0 0 260 100" style="width:100%;max-width:220px;height:auto" role="img" aria-label="${['Arrow pointing toward Cl, crossed tail at H','Arrow pointing toward H, crossed tail at Cl','No dipole arrow'][i]}">${s}</svg>`};
+function seedShuffle(arr,seed){const ix=sshuf(arr.length,seed);return ix.map(i=>arr[i])}
+function m5order(){const st=S.m5;if(!st.order){const pool=DQ5.filter(q=>st.round===1||st.res[q.id]===false).map(q=>q.id);const tiers=[1,2,3].flatMap(t=>seedShuffle(pool.filter(id=>DQ5.find(q=>q.id===id).tier===t),'r'+st.round+t+Date.now()%97));st.order=tiers;st.idx=0;save()}return st.order}
+const m5Done=()=>DQ5.every(q=>S.m5.res[q.id]===true);
+let m5sel=null,m5msg='',m5state='ask';
+function m5(){const st=S.m5,ord=m5order(),fin=st.idx>=ord.length;const sc=DQ5.filter(q=>st.res[q.id]===true).length;
+ let body;if(fin){const miss=DQ5.filter(q=>st.res[q.id]===false);body=`<div class="card"><p class="scoreline">${sc}/8 solved</p>${miss.length?`<p>Missed: ${miss.map(q=>'#'+q.id).join(', ')}</p><button class="btn" id="m5retry">Retry incorrect questions</button>`:'<p class="note ok">Case closed! You followed the electrons through every challenge.</p>'}</div>`}
+ else{const q=DQ5.find(x=>x.id===ord[st.idx]),att=st.att[q.id]||0;const opts=q.t==='mc'?seedShuffle(q.o.map((o,i)=>[o,i]),'q'+q.id+st.round):null;
+  body=`<div class="card"><div class="row" style="justify-content:space-between"><span class="qn eq">Challenge ${q.id} · ${['','warm-up','standard','advanced'][q.tier]}</span><span class="small muted">${st.idx+1} of ${ord.length}</span></div><p style="font-size:1.08rem">${q.q}</p>
+  ${q.t==='mc'?opts.map(([o,i])=>`<label class="opt"><input type="radio" name="d5" value="${i}" ${m5sel===i?'checked':''} ${m5state!=='ask'?'disabled':''}><span>${o}</span></label>`).join(''):q.t==='n'?`<label class="fld" style="max-width:200px">ΔEN<input id="d5n" inputmode="decimal" value="${esc(m5sel==null?'':m5sel)}" ${m5state!=='ask'?'disabled':''}></label>`:`<div class="optsvg">${[0,1,2].map(i=>`<label><input type="radio" name="d5" value="${i}" ${m5sel===i?'checked':''} ${m5state!=='ask'?'disabled':''}>${arrowOpt(i)}</label>`).join('')}</div>`}
+  ${att===1&&m5state==='ask'?`<p class="hint"><b>Hint:</b> ${q.h}</p>`:''}<p class="fb ${m5state==='right'?'ok':'no'}" aria-live="polite">${esc(m5msg)}</p>
+  <div class="row">${m5state==='ask'?'<button class="btn" id="d5chk">Check</button>':'<button class="btn" id="d5next">Next ▶</button>'}</div></div>`}
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 5 · 6 min</p><h2>Bond Polarity Detective: Follow the Electrons!</h2><p>Eight challenges in random order, getting harder as you go. A wrong answer gets a hint; a second miss reveals the explanation, and you can retry it later.</p></div></div>
+ <div class="wide">${body}<div class="stack"><div class="card"><h3>Case file</h3><div class="qchips">${DQ5.map(q=>`<button tabindex="-1" class="${st.res[q.id]===true?'ok':st.res[q.id]===false?'no':''}" aria-label="Challenge ${q.id}: ${st.res[q.id]===true?'solved':st.res[q.id]===false?'missed':'not yet'}">${q.id}</button>`).join('')}</div></div></div></div></section>`}
+function m5w(){const st=S.m5;
+ $$('input[name=d5]').forEach(r=>r.onchange=()=>{m5sel=+r.value});const n=$('#d5n');if(n)n.oninput=()=>{m5sel=n.value};
+ const ck=$('#d5chk');if(ck)ck.onclick=()=>{const q=DQ5.find(x=>x.id===st.order[st.idx]);if(m5sel==null||m5sel===''){m5msg='Choose or enter an answer first.';show('m5',true);return}
+  const right=q.t==='n'?Math.abs(parseFloat(String(m5sel).replace(',','.'))-q.a)<0.006:+m5sel===0;st.att[q.id]=(st.att[q.id]||0)+1;
+  if(right){st.res[q.id]=true;m5state='right';m5msg='Correct! '+q.x}else if(st.att[q.id]>=2){st.res[q.id]=false;m5state='wrong';m5msg='Not quite. '+q.x}else{m5msg='Not yet. Read the hint and try again.';m5sel=null}save();show('m5',true)};
+ const nx=$('#d5next');if(nx)nx.onclick=()=>{st.idx++;m5sel=null;m5msg='';m5state='ask';save();show('m5',true)};
+ const rt=$('#m5retry');if(rt)rt.onclick=()=>{st.round++;st.order=null;DQ5.forEach(q=>{if(st.res[q.id]===false)st.att[q.id]=0});m5sel=null;m5msg='';m5state='ask';save();show('m5',true)}}
+
+/* ---------- Module 6: mastery assessment ---------- */
+const AQ=[{c:'Concepts',t:'mc',q:'What is electronegativity?',o:['The ability of an atom to attract the shared electrons in a chemical bond','The number of valence electrons in an atom','The energy needed to remove an electron from an atom','The charge on an ion'],x:'Electronegativity measures how strongly a bonded atom attracts shared electrons.'},
+ {c:'Concepts',t:'mc',q:'Which statement correctly distinguishes polar and nonpolar covalent bonds?',o:['Nonpolar bonds share electrons about equally; polar bonds share them unequally.','Nonpolar bonds have no electrons; polar bonds do.','Polar bonds transfer electrons completely; nonpolar bonds share them.','Polar bonds form only between identical atoms.'],x:'Both kinds share electrons. The difference is equal vs. unequal sharing.'},
+ {c:'Concepts',t:'mc',q:'Why are the electrons in an H—Cl bond shared unequally?',o:['Chlorine has a higher electronegativity than hydrogen, so it attracts the shared pair more strongly.','Hydrogen has more protons than chlorine.','Chlorine gives its electron to hydrogen.','The bond is ionic.'],x:'Cl (3.16) > H (2.20): the shared pair is pulled toward Cl.'},
+ {c:'Calculations',t:'n',q:'Calculate the electronegativity difference for the O—H bond. (O = 3.44, H = 2.20)',a:1.24,x:'|3.44 − 2.20| = 1.24.'},
+ {c:'Calculations',t:'mc',q:'Which bond is the most polar? (H 2.20, F 3.98, Cl 3.16, Br 2.96)',o:['H—F','H—Cl','H—Br','They are all equally polar'],x:'ΔEN: H—F 1.78, H—Cl 0.96, H—Br 0.76. The largest difference is the most polar.'},
+ {c:'Calculations',t:'mc',q:'The electronegativity difference in a Br—Br bond is 0.00. What does this mean?',o:['The electrons are shared equally: a nonpolar covalent bond.','The bond is ionic.','The bond is strongly polar.','Bromine has no electronegativity.'],x:'ΔEN = 0 → equal sharing → nonpolar covalent.'},
+ {c:'Partial charges',t:'mc',q:'In a C—O bond, which atom has the partial negative charge (δ−)?',o:['Oxygen','Carbon','Neither','Both'],x:'O (3.44) > C (2.55), so oxygen is δ−.'},
+ {c:'Partial charges',t:'mc',q:'In an N—H bond, the electron density shifts toward which atom?',o:['Nitrogen','Hydrogen','It does not shift','Away from both atoms'],x:'N (3.04) attracts more strongly than H (2.20).'},
+ {c:'Application',t:'mc',q:'Classify the S—H bond. (S = 2.58, H = 2.20)',o:['Nonpolar or nearly nonpolar covalent (ΔEN = 0.38)','Strongly polar covalent','Ionic','Polar covalent with ΔEN = 4.78'],x:'|2.58 − 2.20| = 0.38, in the 0.0–0.4 range: nearly nonpolar.'},
+ {c:'Application',t:'mc',q:'Which explanation of why a C—Cl bond is polar is best? (C = 2.55, Cl = 3.16)',o:['Cl is more electronegative, so the shared pair is pulled toward Cl, making Cl δ− and C δ+.','C is more electronegative, so C becomes δ−.','Cl takes an electron completely from C.','The bond is polar because C and Cl are both nonmetals.'],x:'ΔEN = 0.61: Cl attracts the pair more strongly → Cl δ−, C δ+.'}];
+const dOK6=(i,v)=>{const q=AQ[i];if(v==null||v==='')return false;if(q.t==='n')return Math.abs(parseFloat(String(v).replace(',','.'))-q.a)<0.006;return +v===0};
+const mastery=c=>c>=9?'Mastery':c>=7?'Proficient':c>=5?'Approaching':'Developing';
+function m6(){const st=S.m6,res=st.res,sub=st.sub;
+ const cards=AQ.map((q,i)=>{const v=st.a[i],lock=res&&res[i],dis=sub||lock?'disabled':'',cls=sub&&res?(res[i]?'ok':'no'):'';
+  const inp=q.t==='mc'?sshuf(q.o.length,'a6'+i).map(j=>`<label class="opt"><input type="radio" name="a6${i}" data-a6="${i}" value="${j}" ${String(v)===String(j)?'checked':''} ${dis}><span>${q.o[j]}</span></label>`).join(''):`<label class="fld" style="max-width:200px">Answer<input data-a6="${i}" inputmode="decimal" value="${esc(v||'')}" ${dis} aria-label="Answer to question ${i+1}"></label>`;
+  return `<div class="fq ${cls}"><div class="qh"><span class="qn">${i+1}. ${q.c}</span>${sub&&res?`<span class="badge ${res[i]?'ok':'no'}">${res[i]?'correct':'missed'}</span>`:''}</div><p>${q.q}</p>${inp}${sub&&res&&!res[i]?`<p class="exp">${q.x}</p>`:''}</div>`}).join('');
+ const c=res?res.filter(Boolean).length:0,review=res?[...new Set(AQ.filter((q,i)=>!res[i]).map(q=>q.c))]:[];
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Module 6 · 6 min</p><h2>Mastery assessment</h2><p>Ten Regents-style questions. Answer on your own; explanations appear after you submit.</p></div></div>
+ ${sub&&res?`<div class="card"><div class="row" style="justify-content:space-between"><div><p class="scoreline">${c}/10 · ${c*10}%</p><p><b>${mastery(c)}</b>${st.first!=null&&st.first!==c?` · first try ${st.first}/10`:''}</p>${review.length?`<p>Review: <b>${review.join(', ')}</b></p>`:''}</div><div class="row">${c<10?'<button class="btn" id="retry">Retry missed questions</button>':''}<button class="btn ghost" id="printB">Print summary</button></div></div></div>`:''}
+ <div class="stack">${cards}</div>
+ ${!sub?`<div class="row"><button class="btn" id="aSubmit">Submit answers</button><span class="fb no" id="aMsg"></span></div>`:''}
+ ${sub&&res?`<div class="card"><h3>Results summary</h3><label class="fld" style="max-width:320px">Your name<input id="nameIn" value="${esc(S.name)}" autocomplete="off"></label><textarea id="report" readonly aria-label="Results summary">${esc(report())}</textarea><div class="row"><button class="btn ghost" id="copyR">Copy summary</button><span class="small" id="copyMsg" aria-live="polite"></span></div></div>`:''}</section>`}
+function report(){const st=S.m6,res=st.res||[],c=res.filter(Boolean).length,L=['','Beginning','Developing','Approaching','Proficient'][S.level];
+ return `Bond Polarity Lab: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode} minutes · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nMastery assessment: ${c}/10 (${c*10}%) · ${mastery(c)}${st.first!=null?` · first try ${st.first}/10`:''}\n${['Concepts','Calculations','Partial charges','Application'].map(cat=>{const ix=AQ.map((q,i)=>q.c===cat?i:-1).filter(i=>i>=0);return `• ${cat}: ${ix.filter(i=>res[i]).length}/${ix.length}`}).join('\n')}\nDetective: ${DQ5.filter(q=>S.m5.res[q.id]===true).length}/8 solved`}
+function m6w(){const st=S.m6;$$('[data-a6]').forEach(i=>{const h=()=>{st.a[i.dataset.a6]=i.type==='radio'?+i.value:i.value;save()};i.onchange=h;if(i.type!=='radio')i.oninput=h});
+ const sb=$('#aSubmit');if(sb)sb.onclick=()=>{const miss=AQ.map((q,i)=>st.a[i]==null||st.a[i]===''?i+1:null).filter(Boolean);if(miss.length){$('#aMsg').textContent='Answer every question first (missing: '+miss.join(', ')+').';return}st.res=AQ.map((q,i)=>dOK6(i,st.a[i]));if(st.first==null)st.first=st.res.filter(Boolean).length;st.sub=true;save();show('m6',true)};
+ const rt=$('#retry');if(rt)rt.onclick=()=>{st.res.forEach((r,i)=>{if(!r)delete st.a[i]});st.sub=false;save();show('m6',true)};const pb=$('#printB');if(pb)pb.onclick=()=>window.print();
+ const ni=$('#nameIn');if(ni)ni.oninput=()=>{S.name=ni.value;save();$('#report').value=report()};
+ const cp=$('#copyR');if(cp)cp.onclick=()=>{const tx=$('#report'),ok=()=>$('#copyMsg').textContent='Copied.',bad=()=>{tx.focus();tx.select();$('#copyMsg').textContent='Press Ctrl+C (⌘C) to copy.'};try{navigator.clipboard.writeText(tx.value).then(ok,bad)}catch(e){bad()}}}
+
+/* ---------- Extension: molecular polarity ---------- */
+const MOLX={H2O:{name:'Water',atoms:[['O',300,90],['H',215,175],['H',385,175]],bonds:[[1,0],[2,0]],net:[500,200,500,60],polar:true,txt:'Two polar O—H bonds. Water is bent, so the bond dipoles point partly the same way (toward O) and do not cancel. <b>Water is a polar molecule.</b>'},
+ CO2:{name:'Carbon dioxide',atoms:[['O',150,130],['C',300,130],['O',450,130]],bonds:[[1,0],[1,2]],net:null,polar:false,txt:'Two polar C=O bonds, but the molecule is linear: equal bond dipoles point in opposite directions and cancel. <b>CO₂ is nonpolar even though its bonds are polar.</b>'},
+ CH4:{name:'Methane',atoms:[['C',300,125],['H',300,40],['H',210,175],['H',390,175],['H',300,210]],bonds:[[1,0],[2,0],[3,0],[4,0]],net:null,polar:false,small:true,txt:'C—H bonds are commonly treated as nearly nonpolar (ΔEN 0.35), and the symmetrical tetrahedral shape leaves no net dipole. <b>Methane is nonpolar.</b> (Drawn flat here; the real shape is 3-D.)'}};
+const mxDone=()=>['H2O','CO2','CH4'].every(k=>S.mx.seen[k])&&S.mx.shown;
+function molSVGx(k){const m=MOLX[k];let s='';m.bonds.forEach(([a,b])=>{const A=m.atoms[a],Bt=m.atoms[b];s+=`<line x1="${A[1]}" y1="${A[2]}" x2="${Bt[1]}" y2="${Bt[2]}" stroke="var(--muted)" stroke-width="${k==='CO2'?7:3}" ${k==='CO2'?'stroke-dasharray="0"':''}/>`;if(k==='CO2')s+=`<line x1="${A[1]}" y1="${A[2]}" x2="${Bt[1]}" y2="${Bt[2]}" stroke="var(--bg2)" stroke-width="2"/>`});
+ m.bonds.forEach(([a,b])=>{const A=m.atoms[a],Bt=m.atoms[b],toE=ENV[Bt[0]]>ENV[A[0]]?Bt:A,frE=toE===Bt?A:Bt,dx=toE[1]-frE[1],dy=toE[2]-frE[2],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy*18,py=ux*18,x1=frE[1]+ux*30+px,y1=frE[2]+uy*30+py,x2=toE[1]-ux*30+px,y2=toE[2]-uy*30+py;
+  s+=`<g opacity="${m.small?.45:1}" stroke="var(--accent)" stroke-width="2.5" fill="none"><line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}"/><line x1="${f1(x1+ux*10-uy*6)}" y1="${f1(y1+uy*10+ux*6)}" x2="${f1(x1+ux*10+uy*6)}" y2="${f1(y1+uy*10-ux*6)}"/></g><path d="M${f1(x2)},${f1(y2)} l${f1(-ux*12-uy*6)},${f1(-uy*12+ux*6)} l${f1(uy*12)},${f1(-ux*12)} z" fill="var(--accent)" opacity="${m.small?.45:1}"/>`});
+ m.atoms.forEach(([el,x,y],i)=>{const neg=m.bonds.some(([a,b])=>(a===i||b===i)&&ENV[el]>ENV[m.atoms[a===i?b:a][0]]);s+=`<circle cx="${x}" cy="${y}" r="26" fill="var(--panel2)" stroke="var(--muted)" stroke-width="2"/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${el}</text><text x="${x+(i===0&&k!=='H2O'?0:24)}" y="${y-(i===0&&k!=='H2O'?32:24)}" font-size="14" font-weight="700" fill="${neg?'var(--neg)':'var(--pos)'}" opacity="${m.small?.6:1}" text-anchor="middle">${neg?'δ−':'δ+'}</text>`});
+ if(S.mx.showNet)s+=m.net?`<g stroke="var(--ok)" stroke-width="4"><line x1="${m.net[0]}" y1="${m.net[1]}" x2="${m.net[2]}" y2="${m.net[3]+14}"/></g><path d="M${m.net[2]},${m.net[3]} l-9,16 h18 z" fill="var(--ok)"/><text x="${m.net[0]+14}" y="${(m.net[1]+m.net[3])/2}" font-size="13" font-weight="700" fill="var(--ok)">net dipole</text><text x="${m.net[0]+14}" y="${(m.net[1]+m.net[3])/2+16}" font-size="12" fill="var(--ok)">(toward O)</text>`:`<text x="300" y="${k==='CH4'?250:200}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ok)">bond dipoles cancel → no net dipole</text>`;
+ return `<svg class="big" viewBox="0 0 600 260" role="img" aria-label="${m.name}: ${m.polar?'polar molecule with a net dipole':'bond dipoles cancel; nonpolar molecule'}">${s}</svg>`}
+function mx(){const st=S.mx,m=MOLX[st.mol];st.seen[st.mol]=1;const terms=[['polar',/polar/i],['shape or geometry (bent/linear)',/shape|geometr|bent|linear/i],['dipole',/dipole/i],['cancel',/cancel/i]];
+ return `<section><div class="shead"><div class="t"><p class="eyebrow">Optional extension · 5 min</p><h2>Bond polarity vs. molecular polarity</h2><p>A molecule can contain polar bonds and still be nonpolar overall. Its shape decides whether the bond dipoles add up or cancel.</p></div></div>
+ <div class="wide"><div class="card"><div class="chips" role="group" aria-label="Molecules">${Object.keys(MOLX).map(k=>`<button data-mol="${k}" aria-pressed="${k===st.mol}">${MOLX[k].name}${st.seen[k]?' ✓':''}</button>`).join('')}</div>
+  <div class="stage">${molSVGx(st.mol)}</div><label class="small"><input type="checkbox" id="netT" ${st.showNet?'checked':''}> Show net (overall) dipole</label><p class="note">${m.txt}</p></div>
+ <div class="stack"><div class="card"><h3>Extension question</h3><p>Why is water polar while carbon dioxide is nonpolar, even though both molecules contain polar bonds?</p>${starter('“Both molecules have polar bonds, but…”')}<textarea id="mxA" aria-label="Your answer" style="min-height:100px;font-family:var(--body)">${esc(st.ans)}</textarea>
+  <div class="alist" id="mxList">${terms.map(([n,re])=>`<div class="${re.test(st.ans)?'ok':''}">${re.test(st.ans)?'✓':'○'} uses “${n}”</div>`).join('')}</div>
+  <button class="btn ghost sm" id="mxShow" ${st.ans.trim().length<15?'disabled':''} style="justify-self:start">Compare with a model answer</button>${st.shown?'<p class="note ok">Both have polar bonds. Water is <b>bent</b>, so its two O—H bond dipoles point partly the same way and do not cancel: water has a net dipole and is polar. CO₂ is <b>linear</b>, so its two equal C=O bond dipoles point in opposite directions and cancel: no net dipole, so CO₂ is nonpolar.</p>':''}</div>
+  <div class="note mis"><b>Misconception:</b> a molecule with polar bonds is not always polar. Geometry can make the bond dipoles cancel.</div></div></div></section>`}
+function mxw(){const st=S.mx;$$('[data-mol]').forEach(b=>b.onclick=()=>{st.mol=b.dataset.mol;save();show('mx',true)});$('#netT').onchange=e=>{st.showNet=e.target.checked;save();show('mx',true)};
+ const a=$('#mxA');const terms=[['polar',/polar/i],['shape or geometry (bent/linear)',/shape|geometr|bent|linear/i],['dipole',/dipole/i],['cancel',/cancel/i]];a.oninput=()=>{st.ans=a.value;save();$('#mxShow').disabled=a.value.trim().length<15;$('#mxList').innerHTML=terms.map(([n,re])=>`<div class="${re.test(st.ans)?'ok':''}">${re.test(st.ans)?'✓':'○'} uses “${n}”</div>`).join('')};$('#mxShow').onclick=()=>{st.shown=true;save();show('mx',true)}}
+
+/* ---------- chrome ---------- */
+const MODS=[['m1','Equal vs unequal sharing','6'],['m2','Electronegativity','7'],['m3','Calculate ΔEN','8'],['m4','Partial charges & dipoles','7'],['m5','Polarity detective','6'],['m6','Mastery assessment','6'],['mx','Molecular polarity','+5 optional']];
+const DONE={m1:m1Done,m2:m2Done,m3:m3Done,m4:m4Done,m5:m5Done,m6:()=>!!(S.m6.sub&&S.m6.res),mx:mxDone};
+const VIEWS={m1:[m1,m1w],m2:[m2,m2w],m3:[m3,m3w],m4:[m4,m4w],m5:[m5,m5w],m6:[m6,m6w],mx:[mx,mxw]};
+const visMods=()=>MODS.filter(m=>m[0]!=='mx'||S.mode===45);
+function refresh(){const vm=visMods();$('#rail').innerHTML=vm.map(([k,t,m],i)=>`<button data-go="${k}" aria-current="${S.view===k}" class="${DONE[k]()?'done':''}"><span class="n">${k==='mx'?'Extension':'Module '+(i+1)} · ${m} min${DONE[k]()?' ✓':''}</span><span class="t">${t}</span></button>`).join('');
+ const core=vm.filter(m=>m[0]!=='mx'),d=core.filter(([k])=>DONE[k]()).length;$('#progress').innerHTML=`<span class="lbl">Progress</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${core.length}" aria-valuenow="${d}" aria-label="Modules complete"><i style="width:${d/core.length*100}%"></i></div><span class="lbl">${d} of ${core.length} modules · ${S.mode===30?'30-min streamlined':'40-min plan + 5-min extension'}</span>`}
+function show(k,keep){if(!VIEWS[k]||(k==='mx'&&S.mode!==45))k='m1';try{speechSynthesis.cancel()}catch(e){}const y=scrollY,ae=document.activeElement,fk=ae&&ae.getAttribute&&ae.getAttribute('data-key');S.view=k;save();$('#views').innerHTML=VIEWS[k][0]();VIEWS[k][1]();refresh();if(keep)scrollTo(0,y);if(fk){const el=document.querySelector(`#views [data-key="${CSS.escape(fk)}"]`);if(el)el.focus()}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);return}
+ const h=e.target.closest('[data-hint]');if(h){const p=$('#h-'+h.dataset.hint);if(p){p.hidden=!p.hidden;h.setAttribute('aria-expanded',String(!p.hidden));h.textContent=p.hidden?'Show hint':'Hide hint'}return}
+ const tm=e.target.closest('[data-term]');$$('.tip').forEach(x=>x.remove());if(tm){const d=document.createElement('div');d.className='tip';d.setAttribute('role','tooltip');d.textContent=GDEF[tm.dataset.term]||'';document.body.appendChild(d);const b=tm.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,b.left+scrollX))+'px';d.style.top=(b.bottom+scrollY+6)+'px'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.tip').forEach(x=>x.remove())});
+$('#modeSel').value=String(S.mode);$('#modeSel').onchange=e=>{S.mode=+e.target.value;save();show(S.view)};
+$('#lvlSel').value=String(S.level);$('#lvlSel').onchange=e=>{S.level=+e.target.value;save();show(S.view,true)};
+$('#glossBtn').onclick=()=>toggleGloss($('#gloss').hidden);
+if(!('speechSynthesis' in window))$('#readBtn').hidden=true;
+$('#readBtn').onclick=()=>{try{speechSynthesis.cancel();const t=$('#views .shead .t');if(t)speechSynthesis.speak(new SpeechSynthesisUtterance(t.textContent.replace(/\s+/g,' ')))}catch(e){}};
+const applyMotion=()=>{document.body.classList.toggle('still',S.still);$('#motionBtn').setAttribute('aria-pressed',String(S.still));$('#motionBtn').textContent='Reduce motion: '+(S.still?'on':'off')};
+$('#motionBtn').onclick=()=>{S.still=!S.still;save();applyMotion()};
+const hostTheme=document.documentElement.getAttribute('data-theme');
+const THEMES=['auto','light','dark'],TNAME={auto:'Auto',light:'Light',dark:'Dark'};
+let themePref='auto';try{const tp=localStorage.getItem('theme-pref');if(THEMES.includes(tp))themePref=tp}catch(e){}
+const applyTheme=()=>{const r=document.documentElement;if(themePref==='auto'){if(hostTheme!==null)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',themePref);
+  const nx=THEMES[(THEMES.indexOf(themePref)+1)%3],b=$('#themeBtn');b.textContent='Theme: '+TNAME[themePref];
+  b.setAttribute('aria-label','Color theme: '+TNAME[themePref]+(themePref==='auto'?' (follows system setting)':'')+'. Activate to switch to '+TNAME[nx]+'.')};
+$('#themeBtn').onclick=()=>{themePref=THEMES[(THEMES.indexOf(themePref)+1)%3];try{localStorage.setItem('theme-pref',themePref)}catch(e){}applyTheme()};
+applyTheme();applyMotion();show(location.hash.slice(1)||S.view);
+})();
+</script>
+
+</body>
+</html>
