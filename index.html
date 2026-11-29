@@ -6,13 +6,13 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>Bond Polarity Lab</title>
+<title>Bond Polarity Lesson</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500;700&display=swap">
 <style>
-/* Bond Polarity Lab: module rail on top; electron density drawn as grayscale shading, δ+ amber / δ− violet (never red/blue, which are reserved for protons/neutrons); each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
+/* Bond Polarity Lesson: module rail on top; electron density drawn as grayscale shading, δ+ amber / δ− violet (never red/blue, which are reserved for protons/neutrons); each station pairs an interactive model (left) with tasks (right), stacking on narrow screens. Dark navy palette on bare :root; light via prefers-color-scheme (Auto) or data-theme="light"; header toggle cycles Auto/Light/Dark. Particle colors: protons red, neutrons blue, electrons grey. Atom status rings: green = complete outer shell, amber dashed = needs more shared pairs, red = too many shared pairs (always with a text label). */
 :root{
   color-scheme:dark;
   --bg:#0b1020; --bg2:#10172b; --panel:#141c33; --panel2:#1a2440; --ink:#e9edf8; --muted:#9ba6c4; --line:#2a3657;
@@ -273,7 +273,7 @@ svg.big .dz{cursor:pointer} svg.big .dz:focus{outline:none} svg.big .dz:focus ci
 
 
 <header class="top"><div class="wrap">
-  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Chemical bonding · Interactive lab</p><h1>Bond Polarity Lab</h1>
+  <div class="stack" style="gap:6px"><p class="eyebrow">Regents Chemistry · Chemical bonding · Interactive lab</p><h1>Bond Polarity Lesson</h1>
     <p class="sub">Exploring how atoms share electrons.</p></div>
   <div class="tools">
     <label class="small muted" for="modeSel">Class length</label><select id="modeSel"><option value="30">30 min (streamlined)</option><option value="45">40 min + 5-min extension</option></select>
@@ -595,7 +595,7 @@ function m6(){const st=S.m6,res=st.res,sub=st.sub;
  ${!sub?`<div class="row"><button class="btn" id="aSubmit">Submit answers</button><span class="fb no" id="aMsg"></span></div>`:''}
  ${sub&&res?`<div class="card"><h3>Results summary</h3><label class="fld" style="max-width:320px">Your name<input id="nameIn" value="${esc(S.name)}" autocomplete="off"></label><textarea id="report" readonly aria-label="Results summary">${esc(report())}</textarea><div class="row"><button class="btn ghost" id="copyR">Copy summary</button><span class="small" id="copyMsg" aria-live="polite"></span></div></div>`:''}</section>`}
 function report(){const st=S.m6,res=st.res||[],c=res.filter(Boolean).length,L=['','Beginning','Developing','Approaching','Proficient'][S.level];
- return `Bond Polarity Lab: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode} minutes · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nMastery assessment: ${c}/10 (${c*10}%) · ${mastery(c)}${st.first!=null?` · first try ${st.first}/10`:''}\n${['Concepts','Calculations','Partial charges','Application'].map(cat=>{const ix=AQ.map((q,i)=>q.c===cat?i:-1).filter(i=>i>=0);return `• ${cat}: ${ix.filter(i=>res[i]).length}/${ix.length}`}).join('\n')}\nDetective: ${DQ5.filter(q=>S.m5.res[q.id]===true).length}/8 solved`}
+ return `Bond Polarity Lesson: results\nName: ${S.name||'(not entered)'}\nClass mode: ${S.mode} minutes · Level: ${L}\n\nModules\n${visMods().filter(m=>m[0]!=='m6').map(([k,t])=>`${t}: ${DONE[k]()?'complete':'not yet'}`).join('\n')}\n\nMastery assessment: ${c}/10 (${c*10}%) · ${mastery(c)}${st.first!=null?` · first try ${st.first}/10`:''}\n${['Concepts','Calculations','Partial charges','Application'].map(cat=>{const ix=AQ.map((q,i)=>q.c===cat?i:-1).filter(i=>i>=0);return `• ${cat}: ${ix.filter(i=>res[i]).length}/${ix.length}`}).join('\n')}\nDetective: ${DQ5.filter(q=>S.m5.res[q.id]===true).length}/8 solved`}
 function m6w(){const st=S.m6;$$('[data-a6]').forEach(i=>{const h=()=>{st.a[i.dataset.a6]=i.type==='radio'?+i.value:i.value;save()};i.onchange=h;if(i.type!=='radio')i.oninput=h});
  const sb=$('#aSubmit');if(sb)sb.onclick=()=>{const miss=AQ.map((q,i)=>st.a[i]==null||st.a[i]===''?i+1:null).filter(Boolean);if(miss.length){$('#aMsg').textContent='Answer every question first (missing: '+miss.join(', ')+').';return}st.res=AQ.map((q,i)=>dOK6(i,st.a[i]));if(st.first==null)st.first=st.res.filter(Boolean).length;st.sub=true;save();show('m6',true)};
  const rt=$('#retry');if(rt)rt.onclick=()=>{st.res.forEach((r,i)=>{if(!r)delete st.a[i]});st.sub=false;save();show('m6',true)};const pb=$('#printB');if(pb)pb.onclick=()=>window.print();

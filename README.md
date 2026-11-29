@@ -1,4 +1,4 @@
-# Bond Polarity Lab: Exploring How Atoms Share Electrons
+# Bond Polarity Lesson: Exploring How Atoms Share Electrons
 
 An interactive 30–45 minute lab on polar and nonpolar covalent bonds for 10th-grade New York State Regents Chemistry (NYSSLS HS-PS1-1, HS-PS1-3). Students work with a bond simulator: a grayscale electron-density cloud shifts toward the more electronegative atom, and δ+/δ− labels and a bond dipole arrow update to match. They calculate electronegativity differences, label partial charges, and draw dipole arrows. It is part of the bonding series with the Ionic Bonding, Covalent Bonding, and Lewis Dot labs.
 
